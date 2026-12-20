@@ -1,11 +1,15 @@
 function FilterForm({ filter, setFilter }) {
   return (
-    <input
-      type="text"
-      placeholder="Filter by title..."
-      value={filter}
-      onChange={(e) => setFilter(e.target.value)}
-    />
+    <form onSubmit={(event) => event.preventDefault()}>
+      <label htmlFor="title-filter">Filter by title</label>{" "}
+      <input
+        id="title-filter"
+        type="text"
+        placeholder="Filter by title..."
+        value={filter}
+        onChange={(event) => setFilter(event.target.value)}
+      />
+    </form>
   );
 }
 
