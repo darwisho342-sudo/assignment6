@@ -1,9 +1,9 @@
 function Post({ title, body }) {
   return (
-    <div>
-      <h3>{title}</h3>
+    <article>
+      <h2>{title}</h2>
       <p>{body}</p>
-    </div>
+    </article>
   );
 }
 
