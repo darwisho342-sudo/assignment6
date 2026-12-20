@@ -12,22 +12,21 @@ export function postsReducer(state, action) {
         loading: true,
         error: null,
       };
-
     case "FETCH_SUCCESS":
       return {
+        ...state,
         posts: action.payload,
         loading: false,
         error: null,
       };
-
     case "FETCH_ERROR":
       return {
+        ...state,
         posts: [],
         loading: false,
         error: action.payload,
       };
-
     default:
-      return state;
+      return { ...state };
   }
 }
