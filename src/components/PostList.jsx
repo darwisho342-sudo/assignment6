@@ -2,11 +2,13 @@ import Post from "./Post";
 
 function PostList({ posts }) {
   return (
-    <div>
+    <ul>
       {posts.map((post) => (
-        <Post key={post.id} title={post.title} body={post.body} />
+        <li key={post.id}>
+          <Post title={post.title} body={post.body} />
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }
 
