@@ -9,21 +9,21 @@ function App() {
   const [filter, setFilter] = useState("");
 
   useEffect(() => {
-    let isMounted = true;
+    const controller = new AbortController();
 
     async function loadPosts() {
       dispatch({ type: "FETCH_START" });
 
       try {
-        const data = await fetchPosts();
-        if (isMounted) {
-          dispatch({ type: "FETCH_SUCCESS", payload: data });
+        const posts = await fetchPosts(controller.signal);
+        if (!controller.signal.aborted) {
+          dispatch({ type: "FETCH_SUCCESS", payload: posts });
         }
       } catch (error) {
-        if (isMounted) {
+        if (!controller.signal.aborted) {
           dispatch({
             type: "FETCH_ERROR",
-            payload: error.message,
+            payload: error.message || "Could not load posts.",
           });
         }
       }
@@ -31,28 +31,28 @@ function App() {
 
     loadPosts();
 
-    return () => {
-      isMounted = false;
-    };
+    return () => controller.abort();
   }, []);
 
   const filteredPosts = state.posts.filter((post) =>
-    post.title.toLowerCase().includes(filter.toLowerCase())
+    post.title.toLowerCase().includes(filter.trim().toLowerCase())
   );
 
-  if (state.loading) return <p>Loading posts...</p>;
-  if (state.error) return <p>Error: {state.error}</p>;
-  if (!state.loading && filteredPosts.length === 0)
-    return <p>No posts found.</p>;
-
   return (
-    <div>
+    <main>
       <h1>Post Dashboard</h1>
-
       <FilterForm filter={filter} setFilter={setFilter} />
 
-      <PostList posts={filteredPosts} />
-    </div>
+      {state.loading ? (
+        <p role="status">Loading posts...</p>
+      ) : state.error ? (
+        <p role="alert">Error: {state.error}</p>
+      ) : filteredPosts.length === 0 ? (
+        <p>No posts found.</p>
+      ) : (
+        <PostList posts={filteredPosts} />
+      )}
+    </main>
   );
 }
 
